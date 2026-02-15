@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Viewer.js モバイル対応ビューア</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Viewer.js のCSS -->
+  <link rel="stylesheet" href="viewer.min.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #111;
+      color: #fff;
+    }
+    header {
+      padding: 8px;
+      background: #222;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    #gallery {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      justify-content: center;
+    }
+    #gallery img {
+      width: 30vw;
+      max-width: 160px;
+      height: 30vw;
+      max-height: 160px;
+      object-fit: cover;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <input id="fileInput" type="file" accept="image/*" multiple>
+  </header>
+
+  <div id="gallery"></div>
+
+  <!-- Viewer.js のJS -->
+  <script src="viewer.min.js"></script>
+  <script>
+    const input   = document.getElementById('fileInput');
+    const gallery = document.getElementById('gallery');
+    let viewer = null;
+
+    input.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      gallery.innerHTML = '';
+
+      files.forEach((file, i) => {
+        const url = URL.createObjectURL(file);
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = file.name;
+        img.dataset.index = i; // 任意でインデックス保持
+        gallery.appendChild(img);
+      });
+
+      // すでに Viewer があれば破棄
+      if (viewer) {
+        viewer.destroy();
+      }
+      // ギャラリー内の画像一覧に対して Viewer を適用
+      viewer = new Viewer(gallery, {
+        // ここにオプションを必要に応じて指定
+        title: true,
+        toolbar: true,
+        movable: true,
+        scalable: true,
+        transition: true,
+        // モバイルでもそのままタッチ操作対応
+      });
+    });
+  </script>
+</body>
+</html>
